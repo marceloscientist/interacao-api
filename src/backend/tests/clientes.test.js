@@ -29,6 +29,44 @@ afterAll(async () => {
   await fs.writeFile(DB, JSON.stringify(initialData, null, 2));
 });
 
+describe('Auth /login', () => {
+  test('POST /login retorna token válido com credenciais corretas', async () => {
+    const res = await request(app)
+      .post('/login')
+      .send({ email: 'aluno@senai.com', senha: 'senha123' });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toHaveProperty('token');
+    expect(typeof res.body.token).toBe('string');
+  });
+
+  test('POST /login retorna 401 com credenciais incorretas', async () => {
+    const res = await request(app)
+      .post('/login')
+      .send({ email: 'aluno@senai.com', senha: 'senhaErrada' });
+
+    expect(res.statusCode).toBe(401);
+    expect(res.body).toHaveProperty('error');
+  });
+});
+
+describe('Proteção de rotas /clientes', () => {
+  test('GET /clientes retorna 401 sem Authorization', async () => {
+    const res = await request(app).get('/clientes');
+    expect(res.statusCode).toBe(401);
+    expect(res.body).toHaveProperty('error');
+  });
+
+  test('GET /clientes retorna 401 com token inválido', async () => {
+    const res = await request(app)
+      .get('/clientes')
+      .set('Authorization', 'Bearer invalid.token.valor');
+
+    expect(res.statusCode).toBe(401);
+    expect(res.body).toHaveProperty('error');
+  });
+});
+
 describe('CRUD /clientes', () => {
   test('GET /clientes retorna array com 2 itens', async () => {
     const res = await request(app).get('/clientes').set('Authorization', authToken);

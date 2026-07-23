@@ -20,9 +20,10 @@ export class AtualizarClienteComponent implements OnInit {
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.service.getCliente(id).subscribe((data) => {
-      if (data && data.length > 0) {
-        this.cliente = data[0];
+    this.service.getClientes().subscribe((data) => {
+      const found = data.find((cliente) => cliente.id === id);
+      if (found) {
+        this.cliente = found;
       }
     });
   }

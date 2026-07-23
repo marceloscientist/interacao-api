@@ -31,12 +31,17 @@ export class ClienteService {
     return throwError(() => err);
   }
 
-  getClientes() {
-    // Aluno - Implementar a chamada HTTP GET para obter a lista de clientes
+  getClientes(): Observable<Cliente[]> {
+    return this.http.get<Cliente[]>(this.baseUrl).pipe(
+      catchError((err) => this.handleError(err))
+    );
   }
 
-  cadastrarCliente() {
-    // ALUNO - Implementar a chamada HTTP POST para cadastrar um novo cliente
+  cadastrarCliente(cliente: Partial<Cliente>): Observable<Cliente> {
+    return this.http.post<Cliente>(this.baseUrl, cliente).pipe(
+      tap(() => this.showMessage('Cliente cadastrado com sucesso')),
+      catchError((err) => this.handleError(err))
+    );
   }
 
   atualizarCliente(id: number, cliente: Partial<Cliente>): Observable<Cliente> {

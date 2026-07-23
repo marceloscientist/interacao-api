@@ -7,13 +7,8 @@
     },
     {
       "id": 2,
-      "nome": "Marcos Pereira da Silva",
-      "endereco": "Rua das Flores, 123"
-    },
-    {
-      "id": 3,
-      "nome": "João Figueiredo",
-      "endereco": "Rua Bartolomeu, 375"
+      "nome": "João Pereira",
+      "endereco": "Avenida Brasil, 456"
     }
   ]
 }
