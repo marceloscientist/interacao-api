@@ -2,12 +2,51 @@ const express = require('express');
 const cors = require('cors');
 const fs = require('fs').promises;
 const path = require('path');
+const jwt = require('jsonwebtoken');
 
 const app = express();
 const DB_PATH = path.join(__dirname, 'db.json');
+const JWT_SECRET = process.env.JWT_SECRET || 'supersecreto123';
 
 app.use(express.json());
 app.use(cors({ origin: ['http://localhost:4200'] }));
+
+function authenticateToken(req, res, next) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader?.startsWith('Bearer ')) {
+    return res.status(401).json({ error: 'Token não enviado' });
+  }
+
+  const token = authHeader.split(' ')[1];
+  jwt.verify(token, JWT_SECRET, (err, payload) => {
+    if (err) {
+      return res.status(401).json({ error: 'Token inválido' });
+    }
+    req.user = payload;
+    next();
+  });
+}
+
+app.post('/login', (req, res) => {
+  const { email, senha } = req.body;
+  if (!email || !senha) {
+    return res.status(400).json({ error: 'Email e senha são obrigatórios' });
+  }
+
+  const validUser = {
+    email: 'aluno@senai.com',
+    senha: 'senha123'
+  };
+
+  if (email !== validUser.email || senha !== validUser.senha) {
+    return res.status(401).json({ error: 'Credenciais inválidas' });
+  }
+
+  const token = jwt.sign({ email }, JWT_SECRET, { expiresIn: '1h' });
+  res.json({ token });
+});
+
+app.use('/clientes', authenticateToken);
 
 async function readDB() {
   try {

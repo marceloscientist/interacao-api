@@ -35,6 +35,29 @@ npm start
 
 O backend fica disponível em `http://localhost:3000`.
 
+#### Autenticação JWT
+
+O backend agora exige login para acessar as rotas de clientes. Primeiro obtenha um token válido em `/login`, usando o usuário fixo abaixo:
+
+- email: `aluno@senai.com`
+- senha: `senha123`
+
+Exemplo de requisição de login:
+
+```powershell
+curl -X POST http://localhost:3000/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"aluno@senai.com","senha":"senha123"}'
+```
+
+Resposta esperada:
+
+```json
+{ "token": "<JWT_TOKEN_AQUI>" }
+```
+
+Use esse token no header `Authorization: Bearer <JWT_TOKEN_AQUI>` para todas as rotas `/clientes`.
+
 3) Frontend (Angular)
 
 Opção recomendada (usa scripts do projeto):
